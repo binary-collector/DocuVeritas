@@ -1,17 +1,19 @@
 /**
- * DocuVeritas — Main Application Logic
- * AI-Based Fake Identity & Document Screening System
+ * DocuVeritas — Client-Side Document & Identity Screening
  * Created by Team CodeBusters (Poornima College of Engineering)
  */
 
 document.addEventListener('DOMContentLoaded', () => {
   'use strict';
 
-  // --- Theme Management with System Preference & Easter Egg ---
+  // --- Theme Management with System Preference & 5-Click Easter Egg ---
   const themeToggleDesktop = document.getElementById('themeToggle');
   const themeToggleMobile = document.getElementById('themeToggleMobile');
   const themeIconDesktop = themeToggleDesktop ? themeToggleDesktop.querySelector('.theme-icon') : null;
   const themeIconMobile = themeToggleMobile ? themeToggleMobile.querySelector('.theme-icon') : null;
+
+  const SUN_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+  const MOON_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
 
   const savedTheme = localStorage.getItem('theme');
   const prefersDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -20,25 +22,24 @@ document.addEventListener('DOMContentLoaded', () => {
   function applyTheme(isDark) {
     if (isDark) {
       document.body.classList.add('dark-theme');
-      if (themeIconDesktop) themeIconDesktop.textContent = '☀️';
-      if (themeIconMobile) themeIconMobile.textContent = '☀️';
+      if (themeIconDesktop) themeIconDesktop.innerHTML = SUN_SVG;
+      if (themeIconMobile) themeIconMobile.innerHTML = SUN_SVG;
     } else {
       document.body.classList.remove('dark-theme');
-      if (themeIconDesktop) themeIconDesktop.textContent = '🌙';
-      if (themeIconMobile) themeIconMobile.textContent = '🌙';
+      if (themeIconDesktop) themeIconDesktop.innerHTML = MOON_SVG;
+      if (themeIconMobile) themeIconMobile.innerHTML = MOON_SVG;
     }
   }
 
   applyTheme(initialTheme === 'dark');
 
-  // Listen for OS system theme changes (only if user hasn't set manual override)
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
     if (!localStorage.getItem('theme')) {
       applyTheme(e.matches);
     }
   });
 
-  // Easter egg counter: 5 clicks on theme toggle triggers 67 meme
+  // Easter egg counter: 5 clicks on theme toggle triggers 67 modal
   let themeToggleCount = 0;
   const EASTER_EGG_THRESHOLD = 5;
 
@@ -57,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (themeToggleDesktop) themeToggleDesktop.addEventListener('click', handleThemeToggle);
   if (themeToggleMobile) themeToggleMobile.addEventListener('click', handleThemeToggle);
 
-  // --- Navbar Scroll Effect (Optimized with requestAnimationFrame) ---
+  // --- Navbar Scroll Effect ---
   const navbar = document.getElementById('mainNavbar') || document.querySelector('.navbar');
   let ticking = false;
 
@@ -141,65 +142,133 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // --- Scroll Animations (IntersectionObserver) ---
-  const scrollObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        scrollObserver.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.1 });
-
-  document.querySelectorAll('.animate-on-scroll').forEach((el) => scrollObserver.observe(el));
-
-  // --- Stat Counters (Smooth Easing & RAF) ---
-  function animateCounter(el, target, duration = 1800) {
-    const startTime = performance.now();
-    const prefix = el.dataset.prefix || '';
-    const suffix = el.dataset.suffix || '';
-
-    function updateCounter(currentTime) {
-      const elapsed = currentTime - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      // Ease out cubic
-      const eased = 1 - Math.pow(1 - progress, 3);
-      const current = Math.floor(eased * target);
-
-      el.textContent = prefix + current.toLocaleString() + suffix;
-
-      if (progress < 1) {
-        requestAnimationFrame(updateCounter);
-      } else {
-        el.textContent = prefix + target.toLocaleString() + suffix;
-      }
-    }
-
-    requestAnimationFrame(updateCounter);
-  }
-
-  const counterObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting && !entry.target.dataset.counted) {
-        entry.target.dataset.counted = 'true';
-        const target = parseInt(entry.target.dataset.target, 10);
-        if (!isNaN(target)) {
-          animateCounter(entry.target, target);
-        }
-        counterObserver.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.4 });
-
-  document.querySelectorAll('[data-counter]').forEach((el) => counterObserver.observe(el));
-
-  // --- Initialize All Interactive Demo Modules ---
+  // --- Initialize Modules ---
+  initHeroInspector();
   initDemoTabs();
   initDocumentScreening();
   initIdentityVerification();
   initFaceMatchDemo();
   initBatchProcessing();
 });
+
+
+/* ==========================================================================
+   Hero Forensic Specimen Inspector
+   ========================================================================== */
+const HERO_SPECIMENS = {
+  passport_genuine: {
+    docId: 'SPECIMEN // IN-PASSPORT-Z4829104',
+    subtitle: 'ICAO 9303 TD3 — Aarav Sharma',
+    mrz: [
+      'P<INDSHARMA<<AARAV<<<<<<<<<<<<<<<<<<<<<<<<<<',
+      'Z48291042IND9405187M3104128<<<<<<<<<<<<<<06'
+    ],
+    verdict: 'Document Authentic',
+    note: '8 of 8 forensic checks passed',
+    scoreText: '96 / 100',
+    scoreClass: 'pass',
+    checks: [
+      { label: 'MRZ Checksum', status: 'Valid', cls: 'pass' },
+      { label: 'OCR-B Font & Emblem', status: 'Consistent', cls: 'pass' },
+      { label: 'Ghost Portrait & Laminate', status: 'Verified', cls: 'pass' },
+      { label: 'UV & Microprint Zone', status: 'Present', cls: 'pass' }
+    ]
+  },
+  drivers_license_suspicious: {
+    docId: 'SPECIMEN // IN-DL-RJ14-20210048912',
+    subtitle: 'Sarathi Form 7 — Rohan Verma',
+    mrz: [
+      'RJ14 20210048912  ISS:2010-03-15  COV:MCWG/LMV',
+      'QR_DOB:1995-11-08  FRONT_DOB:1994-11-08  RTO:JAIPUR'
+    ],
+    verdict: 'Suspicious Document',
+    note: 'Age-at-issue discrepancy & photo DPI mismatch flagged',
+    scoreText: '42 / 100',
+    scoreClass: 'warn',
+    checks: [
+      { label: 'Issue Date vs. Age 18', status: 'Issued at age 15', cls: 'fail' },
+      { label: 'Sarathi QR Cross-Check', status: '1-year DOB mismatch', cls: 'warn' },
+      { label: 'Photo vs. Card DPI', status: '150 vs. 300 DPI', cls: 'warn' },
+      { label: 'RTO Hologram Strip', status: 'Present', cls: 'pass' }
+    ]
+  },
+  passport_fake: {
+    docId: 'SPECIMEN // IN-PAN-ABCDE1234F',
+    subtitle: 'NSDL / UTIITSL e-PAN — Vikram R. Patel',
+    mrz: [
+      'PAN:ABCDE1234F  TYPE_CHAR:E (INVALID FOR INDIVIDUAL)',
+      'QR_SIG:UNVERIFIED  FONT:ARIAL_MT  STOCK:80GSM_INKJET'
+    ],
+    verdict: 'Fraudulent Document',
+    note: '7 of 8 checks failed — invalid entity code & spliced photo',
+    scoreText: '18 / 100',
+    scoreClass: 'fail',
+    checks: [
+      { label: 'PAN 4th Character Rule', status: 'Expected P, got E', cls: 'fail' },
+      { label: 'ITD Signed QR Check', status: 'Signature invalid', cls: 'fail' },
+      { label: 'Photo Edge Integration', status: 'Border splice', cls: 'fail' },
+      { label: 'PVC Stock & Hologram', status: '80gsm paper / none', cls: 'fail' }
+    ]
+  }
+};
+
+function initHeroInspector() {
+  const tabs = document.querySelectorAll('.specimen-tab[data-specimen]');
+  if (!tabs.length) return;
+
+  const docIdEl = document.getElementById('specimenDocId');
+  const subtitleEl = document.getElementById('specimenSubtitle');
+  const mrzEl = document.getElementById('specimenMrz');
+  const verdictEl = document.getElementById('specimenVerdict');
+  const noteEl = document.getElementById('specimenNote');
+  const scoreEl = document.getElementById('specimenScore');
+  const checksEl = document.getElementById('specimenChecks');
+
+  function renderSpecimen(key) {
+    const data = HERO_SPECIMENS[key];
+    if (!data) return;
+
+    if (docIdEl) docIdEl.textContent = data.docId;
+    if (subtitleEl) subtitleEl.textContent = data.subtitle;
+    if (mrzEl) {
+      mrzEl.innerHTML = data.mrz.map((line) => `<code>${escapeHtml(line)}</code>`).join('');
+    }
+    if (verdictEl) verdictEl.textContent = data.verdict;
+    if (noteEl) noteEl.textContent = data.note;
+    if (scoreEl) {
+      scoreEl.textContent = data.scoreText;
+      scoreEl.className = 'specimen-score-num ' + (data.scoreClass === 'pass' ? '' : data.scoreClass);
+    }
+    if (checksEl) {
+      checksEl.innerHTML = data.checks.map((chk) => `
+        <div class="specimen-check-row">
+          <span>${escapeHtml(chk.label)}</span>
+          <span class="specimen-status ${chk.cls}">${escapeHtml(chk.status)}</span>
+        </div>
+      `).join('');
+    }
+  }
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      tabs.forEach((t) => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
+      renderSpecimen(tab.dataset.specimen);
+    });
+  });
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
 
 
 /* ==========================================================================
@@ -233,142 +302,141 @@ function initDemoTabs() {
    ========================================================================== */
 const SAMPLE_DOCUMENTS = {
   passport_genuine: {
-    name: 'US Passport (Genuine)',
+    name: 'Indian Passport (Genuine)',
     type: 'passport',
-    icon: '🛂',
+    sourceLabel: 'Reference specimen',
     verdict: 'authentic',
     score: 96,
     details: {
-      holderName: 'SARAH M. JOHNSON',
-      documentNumber: 'C04567891',
-      dateOfBirth: '1985-03-22',
-      expiryDate: '2029-08-15',
-      issuingCountry: 'United States of America',
+      holderName: 'AARAV SHARMA',
+      documentNumber: 'Z4829104',
+      dateOfBirth: '1994-05-18',
+      expiryDate: '2031-04-12',
+      issuingCountry: 'Republic of India (MEA)',
       mrzValid: true,
     },
     checks: [
-      { name: 'MRZ Code Validation', status: 'pass', detail: 'Machine-readable zone checksums are valid' },
-      { name: 'Font Consistency', status: 'pass', detail: 'All typefaces match official specimens' },
-      { name: 'Photo Integration', status: 'pass', detail: 'Photo shows proper bonding and alignment' },
-      { name: 'Microprint Analysis', status: 'pass', detail: 'Microprinting detected at expected locations' },
-      { name: 'UV Pattern Detection', status: 'pass', detail: 'UV-reactive elements present and consistent' },
-      { name: 'Hologram Verification', status: 'pass', detail: 'Holographic overlay matches known pattern' },
-      { name: 'Paper Quality', status: 'pass', detail: 'Substrate matches official specification' },
-      { name: 'Barcode/Chip Data', status: 'pass', detail: 'Encoded data consistent across zones' },
+      { name: 'MRZ Code Validation', status: 'pass', detail: 'ICAO 9303 TD3 check digits verified for IND bio-page' },
+      { name: 'Font Consistency', status: 'pass', detail: 'OCR-B and Ashoka emblem alignment match MEA specimen' },
+      { name: 'Ghost Portrait & Bonding', status: 'pass', detail: 'Secondary ghost image and laminate edge intact' },
+      { name: 'Microprint Analysis', status: 'pass', detail: 'Microprinting detected along passport number band' },
+      { name: 'UV Pattern Detection', status: 'pass', detail: 'UV-reactive Ashoka pillar & security threads consistent' },
+      { name: 'Hologram Verification', status: 'pass', detail: 'Optically variable laminate overlay present' },
+      { name: 'Paper Substrate', status: 'pass', detail: 'Security paper fibers consistent with ISP Nashik stock' },
+      { name: 'Chip / Barcode Data', status: 'pass', detail: 'Encoded fields match printed bio-page data' },
     ],
     findings: [],
     metadata: {
-      'Document Standard': 'ICAO 9303',
+      'Document Standard': 'ICAO 9303 (India)',
       'Security Level': 'Level 3 (High)',
       'MRZ Type': 'TD3 (Two-line, 44 chars)',
-      'Biometric': 'Facial (JPEG2000)',
+      'Issuing Authority': 'Ministry of External Affairs',
     }
   },
   passport_fake: {
-    name: 'UK Passport (Forged)',
-    type: 'passport',
-    icon: '🛂',
+    name: 'PAN Card (Forged)',
+    type: 'pan',
+    sourceLabel: 'Reference specimen',
     verdict: 'fraudulent',
     score: 18,
     details: {
-      holderName: 'JAMES R. WILLIAMS',
-      documentNumber: 'X91234567',
+      holderName: 'VIKRAM R. PATEL',
+      documentNumber: 'ABCDE1234F',
       dateOfBirth: '1990-07-14',
-      expiryDate: '2027-11-30',
-      issuingCountry: 'United Kingdom',
+      expiryDate: 'Permanent',
+      issuingCountry: 'Income Tax Dept (Unverified)',
       mrzValid: false,
     },
     checks: [
-      { name: 'MRZ Code Validation', status: 'fail', detail: 'Check digit mismatch in document number field' },
-      { name: 'Font Consistency', status: 'fail', detail: 'Mixed typefaces detected — Arial used instead of OCR-B' },
-      { name: 'Photo Integration', status: 'fail', detail: 'Photo edges show signs of digital splicing' },
-      { name: 'Microprint Analysis', status: 'fail', detail: 'No microprinting found — printed with standard inkjet' },
-      { name: 'UV Pattern Detection', status: 'fail', detail: 'No UV-reactive elements detected' },
-      { name: 'Hologram Verification', status: 'fail', detail: 'Holographic overlay absent' },
-      { name: 'Paper Quality', status: 'fail', detail: 'Standard 80gsm paper — not security substrate' },
-      { name: 'Barcode/Chip Data', status: 'warn', detail: 'No RFID chip detected in document' },
+      { name: 'PAN 4th-Character Rule', status: 'fail', detail: '4th letter is E instead of P for an individual holder' },
+      { name: 'Font Consistency', status: 'fail', detail: 'Mixed typefaces — generic Arial used in header' },
+      { name: 'Photo Integration', status: 'fail', detail: 'Portrait border shows digital splicing artifacts' },
+      { name: 'Signed QR Validation', status: 'fail', detail: 'ITD encrypted QR signature missing or unreadable' },
+      { name: 'Hologram Verification', status: 'fail', detail: 'NSDL/UTIITSL security hologram absent' },
+      { name: 'Microprint Analysis', status: 'fail', detail: 'No microprint border around emblem — inkjet dots visible' },
+      { name: 'Card Stock (ISO 7810)', status: 'fail', detail: 'Printed on laminated paper rather than PVC card stock' },
+      { name: 'Aspect Ratio Check', status: 'warn', detail: 'Card crop deviates from standard 1.59:1 ID-1 ratio' },
     ],
     findings: [
-      { severity: 'critical', text: 'MRZ check digits do not match — document number field fails ICAO validation' },
-      { severity: 'critical', text: 'Photo shows clear border artifacts indicating digital replacement / splicing' },
-      { severity: 'critical', text: 'Document printed on commercial paper stock — no security fibers or watermarks' },
-      { severity: 'critical', text: 'Missing all Level 2 and Level 3 security features (hologram, UV patterns, microprint)' },
-      { severity: 'warning', text: 'Font analysis: OCR-B expected in MRZ zone, but Arial detected' },
+      { severity: 'critical', text: 'PAN 4th character ("E") does not match individual category ("P")' },
+      { severity: 'critical', text: 'Portrait shows rectangular edge splice artifacts' },
+      { severity: 'critical', text: 'Printed on standard paper stock — missing PVC hologram and guilloche microprint' },
+      { severity: 'warning', text: 'Encrypted Income Tax Department QR payload failed verification' },
     ],
     metadata: {
-      'Document Standard': 'ICAO 9303 (Non-compliant)',
+      'Document Standard': 'ITD PAN (Non-compliant)',
       'Security Level': 'Level 0 (None detected)',
-      'MRZ Type': 'TD3 (Malformed)',
-      'Biometric': 'Not detected',
+      'Identifier': 'ABCDE1234F',
+      'Issuing Authority': 'Income Tax Department (Claimed)',
     }
   },
   drivers_license_suspicious: {
-    name: "Driver's License (Suspicious)",
+    name: 'Driving Licence RJ14 (Suspicious)',
     type: 'license',
-    icon: '🪪',
+    sourceLabel: 'Reference specimen',
     verdict: 'suspicious',
     score: 42,
     details: {
-      holderName: 'MICHAEL T. CHEN',
-      documentNumber: 'D5589201',
-      dateOfBirth: '1992-11-08',
-      expiryDate: '2026-05-20',
-      issuingCountry: 'California, USA',
+      holderName: 'ROHAN VERMA',
+      documentNumber: 'RJ14 20210048912',
+      dateOfBirth: '1994-11-08',
+      expiryDate: '2035-05-20',
+      issuingCountry: 'Rajasthan RTO (Sarathi)',
       mrzValid: false,
     },
     checks: [
-      { name: 'Barcode Validation', status: 'warn', detail: 'PDF417 barcode data partially inconsistent with front' },
-      { name: 'Font Consistency', status: 'pass', detail: 'Typefaces consistent with CA DMV specimens' },
-      { name: 'Photo Integration', status: 'warn', detail: 'Photo resolution differs from background resolution' },
-      { name: 'Microprint Analysis', status: 'pass', detail: 'Microprinting present at "CALIFORNIA" text' },
-      { name: 'UV Pattern Detection', status: 'warn', detail: 'UV bear pattern partially visible — possible wear or alteration' },
-      { name: 'Hologram Verification', status: 'pass', detail: 'OVD (optically variable device) present' },
-      { name: 'Template Match', status: 'warn', detail: 'Layout matches 2018-style CA DL but minor alignment shift' },
-      { name: 'Age/Date Logic', status: 'fail', detail: "Issue date precedes holder's 16th birthday — impossible" },
+      { name: 'Sarathi QR / Chip Data', status: 'warn', detail: 'QR DOB differs from printed front DOB by 1 year' },
+      { name: 'Font Consistency', status: 'pass', detail: 'Typefaces match MoRTH Form 7 template' },
+      { name: 'Photo Integration', status: 'warn', detail: 'Photo resolution (150 DPI) differs from card (300 DPI)' },
+      { name: 'Microprint Analysis', status: 'pass', detail: 'Microprint line detected beneath state header' },
+      { name: 'UV Emblem Check', status: 'warn', detail: 'UV emblem partially faded — possible surface alteration' },
+      { name: 'Hologram Verification', status: 'pass', detail: 'State transport hologram overlay present' },
+      { name: 'Card Ratio (ISO 7810)', status: 'pass', detail: 'Matches 85.6 × 54 mm (1.59:1) ID-1 dimensions' },
+      { name: 'Age / Issue Date Logic', status: 'fail', detail: 'Issue date (2010-03-15) precedes holder turning 18' },
     ],
     findings: [
-      { severity: 'critical', text: 'Issue date (2007-03-15) is before holder turned 16 — CA does not issue DL to minors under 16' },
-      { severity: 'warning', text: 'Barcode encodes DOB as 1993-11-08, but front of card states 1992-11-08 — one-year discrepancy' },
-      { severity: 'warning', text: 'Photo DPI (150) substantially lower than background DPI (300), suggesting photo was added separately' },
-      { severity: 'info', text: 'UV security pattern is partially degraded — could indicate wear or chemical treatment' },
+      { severity: 'critical', text: 'Issue date (2010-03-15) indicates holder was 15 — below legal Indian LMV minimum age (18)' },
+      { severity: 'warning', text: 'Sarathi QR encodes DOB 1995-11-08 while front card reads 1994-11-08' },
+      { severity: 'warning', text: 'Photo DPI (150) lower than card background DPI (300), suggesting photo replacement' },
+      { severity: 'info', text: 'UV seal partially degraded — inspect physical card under 365nm light' },
     ],
     metadata: {
-      'Document Type': 'Real ID (Class C)',
+      'Document Type': 'MoRTH Form 7 (Sarathi)',
       'Security Level': 'Level 2 (Medium)',
-      'Barcode': 'PDF417 (Partial mismatch)',
-      'Template Version': '2018 CA DMV',
+      'RTO Code': 'RJ14 (Jaipur)',
+      'Card Standard': 'ISO/IEC 7810 ID-1',
     }
   },
   id_card_genuine: {
-    name: 'National ID Card (Genuine)',
+    name: 'Aadhaar Card PVC (Genuine)',
     type: 'id_card',
-    icon: '🆔',
+    sourceLabel: 'Reference specimen',
     verdict: 'authentic',
     score: 94,
     details: {
-      holderName: 'ANNA K. MUELLER',
-      documentNumber: 'T220085401',
-      dateOfBirth: '1988-06-19',
-      expiryDate: '2028-06-18',
-      issuingCountry: 'Germany',
+      holderName: 'PRIYA S. NAIR',
+      documentNumber: 'XXXX XXXX 4821',
+      dateOfBirth: '1991-06-19',
+      expiryDate: 'No Expiry',
+      issuingCountry: 'UIDAI — Government of India',
       mrzValid: true,
     },
     checks: [
-      { name: 'MRZ Code Validation', status: 'pass', detail: 'All check digits valid per ICAO TD1 standard' },
-      { name: 'Font Consistency', status: 'pass', detail: 'Typefaces match Bundesdruckerei specifications' },
-      { name: 'Photo Integration', status: 'pass', detail: 'Laser-engraved photo with proper tactile profile' },
-      { name: 'Microprint Analysis', status: 'pass', detail: 'Microprinting verified in all expected zones' },
-      { name: 'UV Pattern Detection', status: 'pass', detail: 'Full UV pattern confirmed under 365nm light' },
-      { name: 'Hologram Verification', status: 'pass', detail: 'Kinegram verified — eagle emblem with color shift' },
-      { name: 'Polycarbonate Body', status: 'pass', detail: 'Multi-layer polycarbonate construction confirmed' },
-      { name: 'RFID Chip', status: 'pass', detail: 'Chip data matches printed fields — BAC authentication OK' },
+      { name: 'Verhoeff Checksum', status: 'pass', detail: '12-digit UIDAI Verhoeff check digit verified' },
+      { name: 'UIDAI Secure QR', status: 'pass', detail: 'High-density QR zone present with valid structure' },
+      { name: 'Ghost Image & Microtext', status: 'pass', detail: 'Ghost portrait and UIDAI microtext verified' },
+      { name: 'Guilloche & Embossed Logo', status: 'pass', detail: 'Guilloche security pattern and Aadhaar hologram intact' },
+      { name: 'PVC Card Geometry', status: 'pass', detail: 'Aspect ratio matches ISO/IEC 7810 ID-1 (1.59:1)' },
+      { name: 'Font Consistency', status: 'pass', detail: 'Bilingual (English / Devanagari) layout matches UIDAI spec' },
+      { name: 'Photo Integration', status: 'pass', detail: 'No edge splicing or DPI mismatch around portrait' },
+      { name: 'Issue Date & Print Stamp', status: 'pass', detail: 'PVC print & issue date metadata consistent' },
     ],
     findings: [],
     metadata: {
-      'Document Standard': 'ICAO 9303 (TD1)',
+      'Document Standard': 'UIDAI PVC Card',
       'Security Level': 'Level 3 (High)',
-      'MRZ Type': 'TD1 (Three-line, 30 chars)',
-      'Biometric': 'Facial + Fingerprint',
+      'Card Ratio': 'ISO 7810 ID-1 (1.59:1)',
+      'Verification': 'Verhoeff + Secure QR Zone',
     }
   },
 };
@@ -403,7 +471,8 @@ function initDocumentScreening() {
 
   if (!uploadArea || !fileInput) return;
 
-  // Bind choose file button
+  let uploadedFileName = 'Uploaded Document';
+
   if (chooseFileBtn) {
     chooseFileBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -411,7 +480,6 @@ function initDocumentScreening() {
     });
   }
 
-  // Drag and drop events
   ['dragenter', 'dragover'].forEach((eventName) => {
     uploadArea.addEventListener(eventName, (e) => {
       e.preventDefault();
@@ -431,6 +499,7 @@ function initDocumentScreening() {
   uploadArea.addEventListener('drop', (e) => {
     const dt = e.dataTransfer;
     if (dt && dt.files && dt.files.length > 0) {
+      uploadedFileName = dt.files[0].name;
       handleFileUpload(dt.files[0]);
     }
   });
@@ -441,6 +510,7 @@ function initDocumentScreening() {
 
   fileInput.addEventListener('change', (e) => {
     if (e.target.files && e.target.files[0]) {
+      uploadedFileName = e.target.files[0].name;
       handleFileUpload(e.target.files[0]);
     }
   });
@@ -449,8 +519,9 @@ function initDocumentScreening() {
     clearUploadBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       fileInput.value = '';
+      uploadedFileName = 'Uploaded Document';
       if (uploadedPreview) uploadedPreview.style.display = 'none';
-      if (uploadArea) uploadArea.style.display = 'block';
+      if (uploadArea) uploadArea.style.display = 'flex';
       if (uploadedImage) uploadedImage.src = '';
     });
   }
@@ -462,15 +533,9 @@ function initDocumentScreening() {
       isAnalyzing = true;
       analyzeUploadBtn.disabled = true;
 
-      analyzeUploadedDocument(uploadedImage, () => {
+      analyzeUploadedDocument(uploadedImage, uploadedFileName, () => {
         isAnalyzing = false;
         analyzeUploadBtn.disabled = false;
-        setTimeout(() => {
-          const resultsPanel = document.getElementById('docResults');
-          if (resultsPanel) {
-            resultsPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        }, 400);
       });
     });
   }
@@ -495,14 +560,18 @@ function handleFileUpload(file) {
   if (file.type === 'application/pdf') {
     uploadedImage.src = 'data:image/svg+xml,' + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" viewBox="0 0 400 500">
-        <rect width="400" height="500" fill="#f8f9fa"/>
-        <text x="200" y="240" text-anchor="middle" font-size="80" fill="#dee2e6">📄</text>
-        <text x="200" y="280" text-anchor="middle" font-size="20" fill="#495057" font-family="Arial">PDF Document</text>
-        <text x="200" y="310" text-anchor="middle" font-size="15" fill="#6c757d" font-family="Arial">${file.name}</text>
+        <rect width="400" height="500" fill="#f3f4f6"/>
+        <rect x="130" y="130" width="140" height="170" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="3"/>
+        <text x="200" y="225" text-anchor="middle" font-size="26" font-weight="700" fill="#1d4ed8" font-family="monospace">PDF</text>
+        <text x="200" y="340" text-anchor="middle" font-size="16" fill="#111827" font-family="sans-serif">PDF Document</text>
+        <text x="200" y="366" text-anchor="middle" font-size="13" fill="#6b7280" font-family="monospace">${escapeHtml(file.name)}</text>
       </svg>
     `);
     if (uploadArea) uploadArea.style.display = 'none';
-    if (uploadedPreview) uploadedPreview.style.display = 'block';
+    if (uploadedPreview) {
+      uploadedPreview.style.display = 'block';
+      uploadedPreview.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
     return;
   }
 
@@ -510,27 +579,44 @@ function handleFileUpload(file) {
   reader.onload = (e) => {
     uploadedImage.src = e.target.result;
     if (uploadArea) uploadArea.style.display = 'none';
-    if (uploadedPreview) uploadedPreview.style.display = 'block';
+    if (uploadedPreview) {
+      uploadedPreview.style.display = 'block';
+      uploadedPreview.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
   };
   reader.readAsDataURL(file);
 }
 
+const INDIAN_DOC_PROFILES = {
+  auto: { label: 'Auto-detect (Indian ID / Passport)', minRatio: 0.64, maxRatio: 1.9, expectedDesc: 'ISO 7810 ID-1 (~1.59:1) or Passport / e-Aadhaar' },
+  aadhaar: { label: 'Aadhaar Card (PVC / e-Aadhaar)', minRatio: 0.65, maxRatio: 1.85, expectedDesc: 'PVC (~1.59:1) or A4 e-Aadhaar (~0.71:1)' },
+  pan: { label: 'PAN Card (NSDL / UTIITSL)', minRatio: 1.35, maxRatio: 1.82, expectedDesc: 'ISO 7810 ID-1 landscape (~1.59:1)' },
+  passport: { label: 'Indian Passport (ICAO TD3)', minRatio: 1.25, maxRatio: 1.65, expectedDesc: 'ICAO bio-page (~1.42:1)' },
+  dl: { label: 'Driving Licence (Sarathi)', minRatio: 1.35, maxRatio: 1.82, expectedDesc: 'ISO 7810 ID-1 (~1.59:1)' },
+  voter: { label: 'Voter ID (EPIC)', minRatio: 0.56, maxRatio: 1.82, expectedDesc: 'ID-1 portrait (~0.63:1) or landscape (~1.59:1)' },
+};
+
 /**
- * High-performance image analysis:
- * Downscales images to max 600px dimension to prevent freezing on large uploads.
- * Single-pass pixel metrics and zero-allocation color complexity.
+ * Downscales images to max 600px dimension and computes single-pass
+ * luminance, contrast, sharpness, edge density, QR/MRZ zone density,
+ * ISO 7810 aspect ratio, and 12-bit color complexity for Indian documents.
  */
-function analyzeUploadedDocument(imgElement, onComplete) {
+function analyzeUploadedDocument(imgElement, fileName, onComplete) {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   const img = new Image();
   img.crossOrigin = 'anonymous';
   img.src = imgElement.src;
 
+  const profileSelect = document.getElementById('docProfileSelect');
+  const docProfileKey = (profileSelect && profileSelect.value) || 'auto';
+
   img.onload = () => {
     const MAX_DIM = 600;
-    let width = img.naturalWidth || img.width;
-    let height = img.naturalHeight || img.height;
+    const origWidth = img.naturalWidth || img.width;
+    const origHeight = img.naturalHeight || img.height;
+    let width = origWidth;
+    let height = origHeight;
 
     if (width > MAX_DIM || height > MAX_DIM) {
       if (width > height) {
@@ -546,33 +632,42 @@ function analyzeUploadedDocument(imgElement, onComplete) {
     canvas.height = height;
     ctx.drawImage(img, 0, 0, width, height);
 
-    const result = performOptimizedImageAnalysis(canvas, ctx);
+    const result = performOptimizedImageAnalysis(canvas, ctx, fileName, {
+      origWidth,
+      origHeight,
+      docProfileKey,
+    });
     runDocumentAnalysis(result, onComplete);
   };
 
   img.onerror = () => {
-    const fallback = generateFallbackAnalysis();
+    const fallback = generateFallbackAnalysis(fileName);
     runDocumentAnalysis(fallback, onComplete);
   };
 }
 
-function performOptimizedImageAnalysis(canvas, ctx) {
+function performOptimizedImageAnalysis(canvas, ctx, fileName, context = {}) {
   try {
     const width = canvas.width;
     const height = canvas.height;
+    const origWidth = context.origWidth || width;
+    const origHeight = context.origHeight || height;
+    const docProfileKey = context.docProfileKey || 'auto';
+    const profileSpec = INDIAN_DOC_PROFILES[docProfileKey] || INDIAN_DOC_PROFILES.auto;
+    const aspectRatio = origHeight > 0 ? origWidth / origHeight : 1;
+
     const imageData = ctx.getImageData(0, 0, width, height);
     const pixels = imageData.data;
     const len = pixels.length;
     const pixelCount = len / 4;
 
-    if (pixelCount === 0) return generateFallbackAnalysis();
+    if (pixelCount === 0) return generateFallbackAnalysis(fileName);
 
-    // 1. Single pass: Brightness, Sharpness & Color Complexity
     let brightnessSum = 0;
     let sharpnessSum = 0;
     let sharpnessCount = 0;
 
-    // 12-bit color bucket (4-bit R, 4-bit G, 4-bit B = 4096 bins, 0 GC allocations)
+    // 12-bit color bucket (4-bit R, 4-bit G, 4-bit B = 4096 bins)
     const colorBuckets = new Uint8Array(4096);
     let uniqueColorCount = 0;
 
@@ -583,7 +678,6 @@ function performOptimizedImageAnalysis(canvas, ctx) {
       const lum = (r + g + b) / 3;
       brightnessSum += lum;
 
-      // Sample every 8th pixel for color complexity
       if (i % 32 === 0) {
         const bin = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
         if (colorBuckets[bin] === 0) {
@@ -595,7 +689,6 @@ function performOptimizedImageAnalysis(canvas, ctx) {
 
     const brightness = brightnessSum / pixelCount;
 
-    // 2. Second pass: Contrast
     let varianceSum = 0;
     for (let i = 0; i < len; i += 4) {
       const lum = (pixels[i] + pixels[i + 1] + pixels[i + 2]) / 3;
@@ -604,7 +697,6 @@ function performOptimizedImageAnalysis(canvas, ctx) {
     }
     const contrast = Math.sqrt(varianceSum / pixelCount);
 
-    // 3. Sharpness calculation with step-sampling for performance
     const step = 2;
     for (let y = 1; y < height - 1; y += step) {
       const rowOffset = y * width * 4;
@@ -621,9 +713,10 @@ function performOptimizedImageAnalysis(canvas, ctx) {
     }
     const sharpness = sharpnessCount > 0 ? (sharpnessSum / sharpnessCount / 255) : 0;
 
-    // 4. Edge density estimation
     let edges = 0;
     let edgeTests = 0;
+    let qrZoneEdges = 0;
+    let qrZoneTests = 0;
     const threshold = 30;
     for (let y = 1; y < height - 1; y += 4) {
       const rowOffset = y * width * 4;
@@ -634,29 +727,43 @@ function performOptimizedImageAnalysis(canvas, ctx) {
         const right = (pixels[i + 8] + pixels[i + 9] + pixels[i + 10]) / 3;
         const down = (pixels[downOffset + x * 4] + pixels[downOffset + x * 4 + 1] + pixels[downOffset + x * 4 + 2]) / 3;
 
-        if (Math.abs(current - right) > threshold || Math.abs(current - down) > threshold) {
-          edges++;
-        }
+        const isEdge = Math.abs(current - right) > threshold || Math.abs(current - down) > threshold;
+        if (isEdge) edges++;
         edgeTests++;
+
+        // Lower band / right quadrant (where Indian ID QR codes & Passport MRZ sit)
+        if (x > width * 0.55 || y > height * 0.65) {
+          if (isEdge) qrZoneEdges++;
+          qrZoneTests++;
+        }
       }
     }
     const edgeDetection = edgeTests > 0 ? (edges / edgeTests) : 0;
+    const qrZoneDensity = qrZoneTests > 0 ? (qrZoneEdges / qrZoneTests) : 0;
+    const geometryMatch = aspectRatio >= profileSpec.minRatio && aspectRatio <= profileSpec.maxRatio;
+    const resolutionOk = origWidth >= 500 && origHeight >= 300;
 
-    // Base score computation
-    let baseScore = 52;
-    if (sharpness > 0.3) baseScore += 15;
+    let baseScore = 48;
+    if (sharpness > 0.28) baseScore += 14;
     else if (sharpness < 0.1) baseScore -= 10;
 
-    if (brightness > 80 && brightness < 180) baseScore += 10;
+    if (brightness > 80 && brightness < 185) baseScore += 9;
     else baseScore -= 6;
 
-    if (contrast > 40) baseScore += 10;
+    if (contrast > 38) baseScore += 9;
     else if (contrast < 20) baseScore -= 8;
 
-    if (uniqueColorCount > 1800) baseScore += 14;
+    if (uniqueColorCount > 1600) baseScore += 11;
     else if (uniqueColorCount < 400) baseScore -= 8;
 
-    if (edgeDetection > 0.15 && edgeDetection < 0.45) baseScore += 12;
+    if (edgeDetection > 0.14 && edgeDetection < 0.48) baseScore += 8;
+    if (qrZoneDensity > 0.16) baseScore += 5;
+
+    if (geometryMatch) baseScore += 6;
+    else baseScore -= 10;
+
+    if (resolutionOk) baseScore += 4;
+    else baseScore -= 8;
 
     baseScore = Math.max(12, Math.min(97, Math.floor(baseScore)));
 
@@ -669,145 +776,157 @@ function performOptimizedImageAnalysis(canvas, ctx) {
       brightness,
       contrast,
       colorComplexity: uniqueColorCount * 3,
-      edgeDetection
-    });
+      edgeDetection,
+      qrZoneDensity,
+      aspectRatio,
+      geometryMatch,
+      resolutionOk,
+      origWidth,
+      origHeight,
+      profileLabel: profileSpec.label,
+      expectedDesc: profileSpec.expectedDesc,
+    }, fileName);
   } catch (err) {
     console.error('Image analysis error:', err);
-    return generateFallbackAnalysis();
+    return generateFallbackAnalysis(fileName);
   }
 }
 
-function generateDetailedAnalysis(score, verdict, metrics) {
+function generateDetailedAnalysis(score, verdict, metrics, fileName) {
   const checks = [];
   const findings = [];
 
-  // MRZ Validation
-  if (metrics.edgeDetection > 0.2) {
-    checks.push({ name: 'MRZ Code Validation', status: 'pass', detail: 'Machine-readable zone structure detected' });
+  if (metrics.geometryMatch) {
+    checks.push({
+      name: 'Indian ID Aspect Ratio',
+      status: 'pass',
+      detail: `${metrics.aspectRatio.toFixed(2)}:1 matches ${metrics.expectedDesc}`
+    });
   } else {
-    checks.push({ name: 'MRZ Code Validation', status: 'warn', detail: 'MRZ zone not clearly visible — enhance scan quality' });
-    findings.push({ severity: 'warning', text: 'MRZ zone unclear — recommend higher resolution scan' });
+    checks.push({
+      name: 'Indian ID Aspect Ratio',
+      status: 'warn',
+      detail: `${metrics.aspectRatio.toFixed(2)}:1 outside expected ${metrics.expectedDesc}`
+    });
+    findings.push({
+      severity: 'warning',
+      text: `Image ratio (${metrics.aspectRatio.toFixed(2)}:1) does not match ${metrics.expectedDesc} — crop tightly to card edges`
+    });
   }
 
-  // Font Consistency
-  if (score > 70) {
-    checks.push({ name: 'Font Consistency', status: 'pass', detail: 'Text rendering consistent with genuine documents' });
+  if (metrics.resolutionOk) {
+    checks.push({
+      name: 'Capture Resolution',
+      status: 'pass',
+      detail: `${metrics.origWidth} × ${metrics.origHeight} px sufficient for QR & text inspection`
+    });
   } else {
-    checks.push({ name: 'Font Consistency', status: 'warn', detail: 'Typeface analysis shows minor irregularities' });
-    findings.push({ severity: 'warning', text: 'Typeface analysis shows minor inconsistencies' });
+    checks.push({
+      name: 'Capture Resolution',
+      status: 'warn',
+      detail: `${metrics.origWidth} × ${metrics.origHeight} px too low for reliable QR/microtext reading`
+    });
+    findings.push({
+      severity: 'info',
+      text: 'Resolution under 500×300 px — rescan at higher resolution for UIDAI/ITD QR clarity'
+    });
   }
 
-  // Photo Integration
-  if (metrics.colorComplexity > 3500 && metrics.contrast > 30) {
-    checks.push({ name: 'Photo Integration', status: 'pass', detail: 'Photo shows proper bonding and alignment' });
-  } else if (verdict === 'fraudulent') {
-    checks.push({ name: 'Photo Integration', status: 'fail', detail: 'Photo edges show potential digital manipulation' });
-    findings.push({ severity: 'critical', text: 'Photo may have been digitally altered or replaced' });
+  if (metrics.qrZoneDensity > 0.16) {
+    checks.push({
+      name: 'QR / MRZ Zone Edge Density',
+      status: 'pass',
+      detail: `${(metrics.qrZoneDensity * 100).toFixed(1)}% edge activity in lower/right security zone`
+    });
   } else {
-    checks.push({ name: 'Photo Integration', status: 'warn', detail: 'Photo quality insufficient for full verification' });
+    checks.push({
+      name: 'QR / MRZ Zone Edge Density',
+      status: 'warn',
+      detail: 'Sparse detail in expected Aadhaar/PAN QR or Passport MRZ band'
+    });
+    findings.push({
+      severity: 'warning',
+      text: 'Low edge density in QR/MRZ zone — check for crop cutoff, blur, or missing barcode'
+    });
   }
 
-  // Sharpness/Quality
   if (metrics.sharpness > 0.25) {
-    checks.push({ name: 'Image Quality', status: 'pass', detail: 'High resolution image suitable for analysis' });
+    checks.push({ name: 'Sharpness Gradient', status: 'pass', detail: 'Crisp pixel gradients suitable for inspection' });
   } else {
-    checks.push({ name: 'Image Quality', status: 'warn', detail: 'Image resolution lower than optimal' });
-    findings.push({ severity: 'info', text: 'Low image sharpness — recommend rescanning at 300+ DPI' });
+    checks.push({ name: 'Sharpness Gradient', status: 'warn', detail: 'Soft pixel gradients — capture may be out of focus' });
+    findings.push({ severity: 'info', text: 'Low image sharpness — rescanning at 300+ DPI recommended' });
   }
 
-  // Lighting
-  if (metrics.brightness > 80 && metrics.brightness < 180) {
-    checks.push({ name: 'Lighting Analysis', status: 'pass', detail: 'Proper illumination for feature detection' });
+  if (metrics.brightness > 80 && metrics.brightness < 185) {
+    checks.push({ name: 'Illumination Range', status: 'pass', detail: 'Balanced luminance between 80 and 185' });
   } else {
-    checks.push({ name: 'Lighting Analysis', status: 'warn', detail: 'Lighting conditions suboptimal' });
-    findings.push({ severity: 'info', text: metrics.brightness < 80 ? 'Image too dark — may miss security features' : 'Image overexposed — details washed out' });
+    checks.push({ name: 'Illumination Range', status: 'warn', detail: 'Illumination outside ideal 80–185 window' });
+    findings.push({
+      severity: 'info',
+      text: metrics.brightness < 80 ? 'Image underexposed — dark areas may hide hologram/microtext' : 'Image overexposed — glare may wash out security print'
+    });
   }
 
-  // Security Features
-  if (metrics.colorComplexity > 5000 && score > 65) {
-    checks.push({ name: 'Security Features', status: 'pass', detail: 'Complex patterns consistent with security printing' });
+  if (metrics.colorComplexity > 3500 && metrics.contrast > 30) {
+    checks.push({ name: 'Color & Contrast Depth', status: 'pass', detail: 'Broad 12-bit color range and sufficient contrast' });
   } else if (verdict === 'fraudulent') {
-    checks.push({ name: 'Security Features', status: 'fail', detail: 'Expected security features not detected' });
-    findings.push({ severity: 'critical', text: 'Missing standard security features (microprint, UV elements)' });
+    checks.push({ name: 'Color & Contrast Depth', status: 'fail', detail: 'Low color depth or flat contrast detected' });
+    findings.push({ severity: 'critical', text: 'Flat contrast and sparse color distribution suggest a low-fidelity reprint or screenshot' });
   } else {
-    checks.push({ name: 'Security Features', status: 'warn', detail: 'Some security features unclear — image quality issue' });
-  }
-
-  // AI Fraud Detection
-  if (verdict === 'authentic') {
-    checks.push({ name: 'AI Fraud Detection', status: 'pass', detail: 'No manipulation patterns detected' });
-  } else if (verdict === 'fraudulent') {
-    checks.push({ name: 'AI Fraud Detection', status: 'fail', detail: 'Document shows characteristics of forgery' });
-    findings.push({ severity: 'critical', text: 'AI model flagged document as likely fraudulent based on visual analysis' });
-  } else {
-    checks.push({ name: 'AI Fraud Detection', status: 'warn', detail: 'Inconclusive — manual review recommended' });
-    findings.push({ severity: 'warning', text: 'Document requires expert human review for final determination' });
-  }
-
-  // Pattern Analysis
-  if (metrics.edgeDetection > 0.18) {
-    checks.push({ name: 'Pattern Analysis', status: 'pass', detail: 'Edge density consistent with printed document' });
-  } else {
-    checks.push({ name: 'Pattern Analysis', status: 'warn', detail: 'Low text/pattern density detected' });
+    checks.push({ name: 'Color & Contrast Depth', status: 'warn', detail: 'Color complexity or contrast lower than optimal' });
   }
 
   return {
-    name: 'Uploaded Document',
-    type: 'unknown',
-    icon: '📄',
+    name: fileName || 'Uploaded Indian Document',
+    type: 'upload',
+    sourceLabel: 'Local upload',
     verdict: verdict,
     score: score,
     details: {
-      holderName: 'UPLOADED DOCUMENT',
-      documentNumber: 'Analysis ID: ' + Date.now().toString(36).toUpperCase(),
-      dateOfBirth: 'Not extracted',
-      expiryDate: 'Not extracted',
-      issuingCountry: 'Auto-detection: Completed',
-      mrzValid: metrics.edgeDetection > 0.2,
+      holderName: fileName ? fileName.toUpperCase() : 'UPLOADED INDIAN DOCUMENT',
+      documentNumber: 'Session ID: ' + Date.now().toString(36).toUpperCase(),
+      issuingCountry: metrics.profileLabel,
+      mrzValid: metrics.qrZoneDensity > 0.16,
     },
     checks: checks,
     findings: findings,
     metadata: {
-      'Image Quality': `${Math.floor(metrics.sharpness * 1000)} units`,
-      'Brightness': `${Math.floor(metrics.brightness)}/255`,
-      'Contrast': `${Math.floor(metrics.contrast)} units`,
-      'Color Palette': `${metrics.colorComplexity} unique shades`,
-      'Edge Density': `${(metrics.edgeDetection * 100).toFixed(1)}%`,
+      'Document Profile': metrics.profileLabel,
+      'Resolution': `${metrics.origWidth} × ${metrics.origHeight} px`,
+      'Aspect Ratio': `${metrics.aspectRatio.toFixed(2)}:1`,
+      'QR/MRZ Edge Density': `${(metrics.qrZoneDensity * 100).toFixed(1)}%`,
+      'Mean Luminance': `${Math.floor(metrics.brightness)} / 255`,
       'Confidence': `${score}%`,
     }
   };
 }
 
-function generateFallbackAnalysis() {
+function generateFallbackAnalysis(fileName) {
   const score = 60;
   const verdict = 'suspicious';
 
   return {
-    name: 'Uploaded Document',
-    type: 'unknown',
-    icon: '📄',
+    name: fileName || 'Uploaded Document',
+    type: 'upload',
+    sourceLabel: 'Local upload',
     verdict: verdict,
     score: score,
     details: {
-      holderName: 'UPLOADED DOCUMENT',
-      documentNumber: 'Analysis ID: ' + Date.now().toString(36).toUpperCase(),
-      dateOfBirth: 'Not extracted',
-      expiryDate: 'Not extracted',
-      issuingCountry: 'Detection: Completed',
+      holderName: fileName ? fileName.toUpperCase() : 'UPLOADED DOCUMENT',
+      documentNumber: 'Session ID: ' + Date.now().toString(36).toUpperCase(),
+      issuingCountry: 'Baseline Fallback',
       mrzValid: false,
     },
     checks: [
-      { name: 'Image Upload', status: 'pass', detail: 'Document image ingested for processing' },
-      { name: 'Basic Validation', status: 'pass', detail: 'Format validated per standard specifications' },
-      { name: 'Advanced Analysis', status: 'warn', detail: 'Image stream resolution insufficient for full feature extraction' },
-      { name: 'AI Processing', status: 'warn', detail: 'Standard heuristic baseline applied' },
+      { name: 'File Ingestion', status: 'pass', detail: 'File read locally inside browser' },
+      { name: 'Pixel Extraction', status: 'warn', detail: 'Could not extract full bitmap metrics from stream' },
+      { name: 'Heuristic Baseline', status: 'warn', detail: 'Applied baseline review score (60%)' },
     ],
     findings: [
-      { severity: 'warning', text: 'Low-confidence feature extraction — re-upload at 300+ DPI recommended' },
-      { severity: 'info', text: 'Document image successfully ingested into client-side pipeline' },
+      { severity: 'warning', text: 'Bitmap pixel metrics unavailable — manual review or image re-upload recommended' },
     ],
     metadata: {
-      'Analysis Type': 'Baseline Heuristic Validation',
+      'Analysis Mode': 'Baseline Fallback',
       'Confidence': '60%',
       'Status': 'Review Recommended',
     }
@@ -832,6 +951,16 @@ function runDocumentAnalysis(doc, onComplete) {
   const progressFill = progressContainer.querySelector('.progress-fill');
   const progressSteps = progressContainer.querySelectorAll('.progress-step');
 
+  if (progressFill) progressFill.style.width = '0%';
+  if (progressSteps) {
+    progressSteps.forEach((ps) => {
+      ps.classList.remove('active', 'done');
+    });
+  }
+
+  // Jump immediately to the live scanning progress bar
+  progressContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
   const steps = [
     { progress: 15, step: 0 },
     { progress: 35, step: 1 },
@@ -848,8 +977,10 @@ function runDocumentAnalysis(doc, onComplete) {
       activeAnalysisTimer = setTimeout(() => {
         progressContainer.classList.remove('active');
         displayDocResults(doc, resultsPanel);
+        appendSessionActivity(doc);
+        resultsPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
         if (typeof onComplete === 'function') onComplete();
-      }, 350);
+      }, 280);
       return;
     }
 
@@ -865,10 +996,34 @@ function runDocumentAnalysis(doc, onComplete) {
     }
 
     stepIdx++;
-    activeAnalysisTimer = setTimeout(advance, 350 + Math.random() * 200);
+    activeAnalysisTimer = setTimeout(advance, 240 + Math.random() * 140);
   }
 
   advance();
+}
+
+function appendSessionActivity(doc) {
+  const tbody = document.getElementById('activityTableBody');
+  if (!tbody) return;
+
+  const textClass = doc.verdict === 'authentic' ? 'text-success' :
+                    doc.verdict === 'suspicious' ? 'text-warning' : 'text-danger';
+  const badgeClass = doc.verdict === 'authentic' ? 'badge-success' :
+                     doc.verdict === 'suspicious' ? 'badge-warning' : 'badge-danger';
+  const verdictLabel = doc.verdict === 'authentic' ? 'Authentic' :
+                       doc.verdict === 'suspicious' ? 'Suspicious' : 'Fraudulent';
+
+  const row = document.createElement('tr');
+  row.innerHTML = `
+    <td>${escapeHtml(doc.name)}</td>
+    <td>${escapeHtml(doc.sourceLabel || 'Session run')}</td>
+    <td><strong class="${textClass}">${doc.score}%</strong></td>
+    <td><span class="badge ${badgeClass}">${verdictLabel}</span></td>
+  `;
+  tbody.prepend(row);
+  while (tbody.children.length > 8) {
+    tbody.removeChild(tbody.lastElementChild);
+  }
 }
 
 function displayDocResults(doc, container) {
@@ -881,7 +1036,7 @@ function displayDocResults(doc, container) {
 
   if (statusIcon) {
     statusIcon.className = 'status-indicator ' + doc.verdict;
-    statusIcon.textContent = doc.verdict === 'authentic' ? '✓' : doc.verdict === 'suspicious' ? '⚠' : '✕';
+    statusIcon.textContent = doc.verdict === 'authentic' ? '✓' : doc.verdict === 'suspicious' ? '!' : '✕';
   }
 
   if (statusTitle) {
@@ -894,21 +1049,20 @@ function displayDocResults(doc, container) {
   }
 
   if (resultBadge) {
-    resultBadge.className = 'badge ' + (
+    resultBadge.className = 'badge result-badge ' + (
       doc.verdict === 'authentic' ? 'badge-success' :
       doc.verdict === 'suspicious' ? 'badge-warning' : 'badge-danger'
     );
-    resultBadge.textContent = doc.verdict === 'authentic' ? 'VERIFIED' :
-                              doc.verdict === 'suspicious' ? 'FLAGGED' : 'REJECTED';
+    resultBadge.textContent = doc.verdict === 'authentic' ? 'Verified' :
+                              doc.verdict === 'suspicious' ? 'Flagged' : 'Rejected';
   }
 
-  // Score gauge SVG
   const gaugeValue = container.querySelector('.gauge-value');
   const gaugeCircle = container.querySelector('.gauge-track');
   const gaugeDetails = container.querySelector('.gauge-details');
 
-  const strokeColor = doc.verdict === 'authentic' ? '#27ae60' :
-                      doc.verdict === 'suspicious' ? '#f39c12' : '#e74c3c';
+  const strokeColor = doc.verdict === 'authentic' ? 'var(--success)' :
+                      doc.verdict === 'suspicious' ? 'var(--warning)' : 'var(--danger)';
 
   if (gaugeValue) {
     gaugeValue.textContent = doc.score + '%';
@@ -930,7 +1084,6 @@ function displayDocResults(doc, container) {
     if (subEl) subEl.textContent = `${doc.details.issuingCountry} — ${doc.details.documentNumber}`;
   }
 
-  // Checks grid
   const checksGrid = container.querySelector('.checks-grid');
   if (checksGrid) {
     checksGrid.innerHTML = doc.checks.map((c) => `
@@ -939,39 +1092,40 @@ function displayDocResults(doc, container) {
           ${c.status === 'pass' ? '✓' : c.status === 'fail' ? '✕' : '!'}
         </div>
         <div>
-          <strong>${c.name}</strong>
-          <div class="check-item-detail">${c.detail}</div>
+          <strong>${escapeHtml(c.name)}</strong>
+          <div class="check-item-detail">${escapeHtml(c.detail)}</div>
         </div>
       </div>
     `).join('');
   }
 
-  // Findings
   const findingsSection = container.querySelector('.findings-section');
   if (findingsSection) {
     if (doc.findings && doc.findings.length > 0) {
       findingsSection.style.display = 'block';
       const findingsList = findingsSection.querySelector('.findings-list');
       if (findingsList) {
-        findingsList.innerHTML = doc.findings.map((f) => `
-          <div class="finding-item ${f.severity === 'warning' ? 'warning' : f.severity === 'info' ? 'info' : ''}">
-            <span>${f.severity === 'critical' ? '🔴' : f.severity === 'warning' ? '🟡' : '🔵'}</span>
-            <span>${f.text}</span>
-          </div>
-        `).join('');
+        findingsList.innerHTML = doc.findings.map((f) => {
+          const tag = f.severity === 'critical' ? 'Critical' : f.severity === 'warning' ? 'Warning' : 'Note';
+          return `
+            <div class="finding-item ${f.severity === 'warning' ? 'warning' : f.severity === 'info' ? 'info' : ''}">
+              <strong>${tag}:</strong>
+              <span>${escapeHtml(f.text)}</span>
+            </div>
+          `;
+        }).join('');
       }
     } else {
       findingsSection.style.display = 'none';
     }
   }
 
-  // Metadata grid
   const metadataGrid = container.querySelector('.metadata-grid');
   if (metadataGrid) {
     metadataGrid.innerHTML = Object.entries(doc.metadata).map(([key, val]) => `
       <div class="metadata-item">
-        <div class="meta-label">${key}</div>
-        <div class="meta-value">${val}</div>
+        <div class="meta-label">${escapeHtml(key)}</div>
+        <div class="meta-value">${escapeHtml(val)}</div>
       </div>
     `).join('');
   }
@@ -982,65 +1136,102 @@ function displayDocResults(doc, container) {
    Identity Verification Module
    ========================================================================== */
 const IDENTITY_DATABASE = {
-  'john.doe@email.com': {
-    name: 'John Doe',
-    email: 'john.doe@email.com',
-    phone: '+1-555-0123',
-    ssn_last4: '4532',
-    address: '123 Main St, Springfield, IL 62701',
-    dob: '1985-04-12',
+  'ananya.iyer@example.in': {
+    name: 'Ananya Iyer',
+    email: 'ananya.iyer@example.in',
+    phone: '+91 98201 44510',
+    pan: 'ABCPY4821K',
+    aadhaar: '482910375620',
+    address: '42 MG Road, Jaipur, Rajasthan 302001',
+    dob: '1993-04-12',
     risk: 'low',
-    score: 92,
+    score: 94,
     flags: [],
     history: [
-      { date: '2026-09-20', event: 'Identity verified successfully', status: 'pass' },
-      { date: '2026-08-15', event: 'Address change confirmed', status: 'pass' },
-      { date: '2026-07-01', event: 'Account created', status: 'pass' },
+      { date: '2026-09-20', event: 'PAN AAAAA9999A syntax & Individual (P) code valid', status: 'pass' },
+      { date: '2026-09-20', event: 'Aadhaar 12-digit Verhoeff checksum verified', status: 'pass' },
+      { date: '2026-09-20', event: 'Rajasthan PIN 302001 & +91 mobile format valid', status: 'pass' },
     ]
   },
-  'jane.smith@mail.com': {
-    name: 'Jane Smith',
-    email: 'jane.smith@mail.com',
-    phone: '+1-555-0456',
-    ssn_last4: '7891',
-    address: '456 Oak Ave, Portland, OR 97201',
+  'karan.m@mail.in': {
+    name: 'Karan Malhotra',
+    email: 'karan.m@mail.in',
+    phone: '+91 98111 00234',
+    pan: 'BKMPM7712Q',
+    aadhaar: '482910375620',
+    address: '18 Sector 14, Gurugram, Haryana 122001',
     dob: '1990-08-22',
     risk: 'medium',
-    score: 65,
+    score: 64,
     flags: [
       'Email domain registered less than 30 days ago',
-      'Phone number associated with VoIP provider',
-      'Address matches a known commercial mail-receiving agency',
+      'Mobile number flagged as virtual / VoIP routing line',
+      'Multiple KYC attempts logged within 1 hour',
     ],
     history: [
-      { date: '2026-09-18', event: 'Identity verification — flagged for review', status: 'warn' },
-      { date: '2026-09-17', event: 'Multiple verification attempts (3 in 1 hour)', status: 'warn' },
-      { date: '2026-09-16', event: 'Account created', status: 'pass' },
+      { date: '2026-09-18', event: 'PAN syntax valid — manual domain review flagged', status: 'warn' },
+      { date: '2026-09-17', event: '3 verification retries in 1 hour', status: 'warn' },
+      { date: '2026-09-16', event: 'Profile submitted', status: 'pass' },
     ]
   },
-  'alex.fraud@tempmail.xyz': {
-    name: 'Alex Thompson',
-    email: 'alex.fraud@tempmail.xyz',
-    phone: '+1-555-9999',
-    ssn_last4: '0000',
-    address: '789 Elm Blvd, Nowhere, TX 00000',
-    dob: '2005-01-01',
+  'rajesh.test@tempmail.xyz': {
+    name: 'Rajesh Verma',
+    email: 'rajesh.test@tempmail.xyz',
+    phone: '+91 55555 00000',
+    pan: '12345ABCDE',
+    aadhaar: '000012345678',
+    address: '99 Unknown Lane, City 000000',
+    dob: '2010-01-01',
     risk: 'high',
     score: 12,
     flags: [
       'Disposable/temporary email domain detected',
-      'SSN last-4 in known synthetic identity range',
-      'Address ZIP code does not exist',
-      'Date of birth indicates minor — KYC-ineligible',
-      'Phone number flagged in fraud databases',
-      'IP geolocation mismatch (claimed TX, detected: overseas proxy)',
+      'PAN fails AAAAA9999A format rule',
+      'Aadhaar fails UIDAI Verhoeff checksum & starts with 0',
+      'Invalid +91 mobile prefix (Indian mobiles start with 6–9)',
+      'Invalid 6-digit PIN code (000000)',
     ],
     history: [
-      { date: '2026-09-22', event: 'Identity rejected — fraud indicators', status: 'fail' },
-      { date: '2026-09-22', event: 'Attempted verification from TOR exit node', status: 'fail' },
+      { date: '2026-09-22', event: 'Indian KYC rejected — invalid PAN, Aadhaar & PIN', status: 'fail' },
+      { date: '2026-09-22', event: 'Disposable email provider blocked', status: 'fail' },
     ]
   }
 };
+
+function validateVerhoeff(numStr) {
+  if (!/^\d{12}$/.test(numStr)) return false;
+  if (numStr[0] === '0' || numStr[0] === '1') return false;
+
+  const d = [
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    [1, 2, 3, 4, 0, 6, 7, 8, 9, 5],
+    [2, 3, 4, 0, 1, 7, 8, 9, 5, 6],
+    [3, 4, 0, 1, 2, 8, 9, 5, 6, 7],
+    [4, 0, 1, 2, 3, 9, 5, 6, 7, 8],
+    [5, 9, 8, 7, 6, 0, 4, 3, 2, 1],
+    [6, 5, 9, 8, 7, 1, 0, 4, 3, 2],
+    [7, 6, 5, 9, 8, 2, 1, 0, 4, 3],
+    [8, 7, 6, 5, 9, 3, 2, 1, 0, 4],
+    [9, 8, 7, 6, 5, 4, 3, 2, 1, 0],
+  ];
+  const p = [
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    [1, 5, 7, 6, 2, 8, 3, 0, 9, 4],
+    [5, 8, 0, 3, 7, 9, 6, 1, 4, 2],
+    [8, 9, 1, 6, 0, 4, 3, 5, 2, 7],
+    [9, 4, 5, 3, 1, 2, 6, 8, 7, 0],
+    [4, 2, 8, 6, 5, 7, 3, 9, 0, 1],
+    [2, 7, 9, 3, 8, 0, 6, 4, 1, 5],
+    [7, 0, 4, 6, 9, 1, 3, 2, 5, 8],
+  ];
+
+  let c = 0;
+  const digits = numStr.split('').reverse().map(Number);
+  for (let i = 0; i < digits.length; i++) {
+    c = d[c][p[i % 8][digits[i]]];
+  }
+  return c === 0;
+}
 
 function initIdentityVerification() {
   const form = document.getElementById('identityForm');
@@ -1055,14 +1246,16 @@ function initIdentityVerification() {
         const idName = document.getElementById('idName');
         const idEmail = document.getElementById('idEmail');
         const idPhone = document.getElementById('idPhone');
-        const idSSN = document.getElementById('idSSN');
+        const idPAN = document.getElementById('idPAN');
+        const idAadhaar = document.getElementById('idAadhaar');
         const idDOB = document.getElementById('idDOB');
         const idAddress = document.getElementById('idAddress');
 
         if (idName) idName.value = profile.name;
         if (idEmail) idEmail.value = profile.email;
         if (idPhone) idPhone.value = profile.phone;
-        if (idSSN) idSSN.value = profile.ssn_last4;
+        if (idPAN) idPAN.value = profile.pan;
+        if (idAadhaar) idAadhaar.value = profile.aadhaar;
         if (idDOB) idDOB.value = profile.dob;
         if (idAddress) idAddress.value = profile.address;
       }
@@ -1092,53 +1285,100 @@ function initIdentityVerification() {
 function evaluateDynamicProfile(email) {
   const nameInput = document.getElementById('idName');
   const phoneInput = document.getElementById('idPhone');
-  const ssnInput = document.getElementById('idSSN');
-  const name = (nameInput && nameInput.value.trim()) || 'Unknown User';
-  const phone = (phoneInput && phoneInput.value.trim()) || 'N/A';
-  const ssn = (ssnInput && ssnInput.value.trim()) || '';
+  const panInput = document.getElementById('idPAN');
+  const aadhaarInput = document.getElementById('idAadhaar');
+  const addressInput = document.getElementById('idAddress');
+
+  const name = (nameInput && nameInput.value.trim()) || 'Unknown Applicant';
+  const rawPhone = (phoneInput && phoneInput.value.trim()) || '';
+  const pan = (panInput && panInput.value.trim().toUpperCase()) || '';
+  const rawAadhaar = (aadhaarInput && aadhaarInput.value.replace(/\s+/g, '')) || '';
+  const address = (addressInput && addressInput.value.trim()) || '';
 
   const flags = [];
-  let score = 88;
+  const history = [];
+  let score = 95;
 
   const disposableDomains = ['tempmail', 'throwaway', '10minutemail', 'guerrillamail', 'fakeinbox', 'yopmail', 'mailinator', 'xyz'];
   const emailLower = (email || '').toLowerCase();
   const domainPart = emailLower.includes('@') ? emailLower.split('@')[1] : '';
 
   if (!email || !email.includes('@') || !email.includes('.')) {
-    score -= 35;
-    flags.push('Invalid or malformed email address format');
-  } else if (disposableDomains.some((d) => domainPart.includes(d))) {
-    score -= 50;
-    flags.push('Disposable or temporary email provider detected');
-  }
-
-  if (phone === 'N/A' || phone.length < 8) {
-    score -= 15;
-    flags.push('Incomplete contact phone verification');
-  }
-
-  if (ssn && (ssn === '0000' || ssn === '1234' || ssn.length < 4)) {
     score -= 30;
-    flags.push('SSN / Tax ID sequence matches known synthetic identifier pattern');
+    flags.push('Invalid or malformed email address format');
+    history.push({ date: new Date().toISOString().split('T')[0], event: 'Email format check failed', status: 'fail' });
+  } else if (disposableDomains.some((d) => domainPart.includes(d))) {
+    score -= 45;
+    flags.push('Disposable or temporary email provider detected');
+    history.push({ date: new Date().toISOString().split('T')[0], event: 'Disposable email domain flagged', status: 'fail' });
+  } else {
+    history.push({ date: new Date().toISOString().split('T')[0], event: 'Email syntax & domain check passed', status: 'pass' });
+  }
+
+  // Indian mobile (+91 / 10-digit starting 6-9)
+  const digitsPhone = rawPhone.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '').replace(/^0(?=\d{10}$)/, '');
+  if (!digitsPhone || !/^[6-9]\d{9}$/.test(digitsPhone) || /^(\d)\1{9}$/.test(digitsPhone)) {
+    score -= 15;
+    flags.push('Invalid or synthetic Indian mobile number (must be 10 digits starting with 6–9)');
+    history.push({ date: new Date().toISOString().split('T')[0], event: 'Indian +91 mobile rule failed', status: 'warn' });
+  } else {
+    history.push({ date: new Date().toISOString().split('T')[0], event: 'Indian mobile format valid', status: 'pass' });
+  }
+
+  // PAN validation (AAAAA9999A + valid 4th holder letter)
+  if (pan) {
+    const validEntityChars = new Set(['P', 'C', 'H', 'A', 'B', 'G', 'J', 'L', 'F', 'T']);
+    if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan)) {
+      score -= 30;
+      flags.push('PAN fails AAAAA9999A format rule');
+      history.push({ date: new Date().toISOString().split('T')[0], event: 'PAN syntax check failed', status: 'fail' });
+    } else if (!validEntityChars.has(pan[3])) {
+      score -= 20;
+      flags.push(`PAN 4th character "${pan[3]}" is not a valid ITD holder category`);
+      history.push({ date: new Date().toISOString().split('T')[0], event: 'PAN entity code warning', status: 'warn' });
+    } else {
+      history.push({ date: new Date().toISOString().split('T')[0], event: `PAN ${pan} syntax valid (category ${pan[3]})`, status: 'pass' });
+    }
+  }
+
+  // Aadhaar Verhoeff validation
+  if (rawAadhaar) {
+    if (/^(\d)\1{11}$/.test(rawAadhaar) || !validateVerhoeff(rawAadhaar)) {
+      score -= 35;
+      flags.push('Aadhaar fails 12-digit UIDAI Verhoeff checksum or starts with 0/1');
+      history.push({ date: new Date().toISOString().split('T')[0], event: 'Aadhaar Verhoeff checksum failed', status: 'fail' });
+    } else {
+      history.push({ date: new Date().toISOString().split('T')[0], event: 'Aadhaar Verhoeff checksum verified', status: 'pass' });
+    }
+  }
+
+  // Indian 6-digit PIN code in address
+  if (address) {
+    const pinMatch = address.match(/\b[1-9]\d{5}\b/);
+    if (!pinMatch) {
+      score -= 10;
+      flags.push('No valid 6-digit Indian PIN code (100001–855117) detected in address');
+      history.push({ date: new Date().toISOString().split('T')[0], event: 'Indian PIN code missing or invalid', status: 'warn' });
+    } else {
+      history.push({ date: new Date().toISOString().split('T')[0], event: `Indian PIN code ${pinMatch[0]} format valid`, status: 'pass' });
+    }
   }
 
   if (flags.length === 0) {
-    flags.push('Uncached identity — passed baseline syntax and consistency checks');
+    flags.push('All provided Indian KYC identifiers passed local syntax and Verhoeff checks');
   }
 
-  score = Math.max(10, Math.min(95, score));
+  score = Math.max(10, Math.min(96, score));
   const risk = score > 75 ? 'low' : score > 45 ? 'medium' : 'high';
 
   return {
     name: name,
-    email: email || 'user@example.com',
-    phone: phone,
+    email: email || 'applicant@example.in',
+    phone: rawPhone,
     risk: risk,
     score: score,
     flags: flags,
-    history: [
-      { date: new Date().toISOString().split('T')[0], event: 'Deterministic KYC syntax & consistency check completed', status: risk === 'low' ? 'pass' : (risk === 'medium' ? 'warn' : 'fail') },
-    ]
+    history: history,
   };
 }
 
@@ -1163,9 +1403,9 @@ function runIdentityCheck(profile, onComplete) {
         progress.classList.remove('active');
         displayIdentityResults(profile, results);
         if (typeof onComplete === 'function') onComplete();
-      }, 300);
+      }, 240);
     }
-  }, 280);
+  }, 220);
 }
 
 function displayIdentityResults(profile, container) {
@@ -1177,7 +1417,8 @@ function displayIdentityResults(profile, container) {
       profile.risk === 'low' ? 'badge-success' :
       profile.risk === 'medium' ? 'badge-warning' : 'badge-danger'
     );
-    riskBadge.textContent = profile.risk.toUpperCase() + ' RISK';
+    const label = profile.risk === 'low' ? 'Low Risk' : profile.risk === 'medium' ? 'Medium Risk' : 'High Risk';
+    riskBadge.textContent = label;
   }
 
   const scoreEl = container.querySelector('.id-score');
@@ -1192,14 +1433,13 @@ function displayIdentityResults(profile, container) {
   if (nameEl) nameEl.textContent = profile.name;
   if (emailEl) emailEl.textContent = profile.email;
 
-  // Risk flags
   const flagsList = container.querySelector('.id-flags');
   if (flagsList) {
     if (profile.flags && profile.flags.length > 0) {
       flagsList.innerHTML = profile.flags.map((f) => `
         <div class="finding-item warning">
-          <span>⚠️</span>
-          <span>${f}</span>
+          <strong>Flag:</strong>
+          <span>${escapeHtml(f)}</span>
         </div>
       `).join('');
       flagsList.parentElement.style.display = 'block';
@@ -1208,7 +1448,6 @@ function displayIdentityResults(profile, container) {
     }
   }
 
-  // History list
   const historyList = container.querySelector('.id-history');
   if (historyList && profile.history) {
     historyList.innerHTML = profile.history.map((h) => `
@@ -1217,8 +1456,8 @@ function displayIdentityResults(profile, container) {
           ${h.status === 'pass' ? '✓' : h.status === 'fail' ? '✕' : '!'}
         </div>
         <div>
-          <strong>${h.event}</strong>
-          <div class="check-item-detail">${h.date}</div>
+          <strong>${escapeHtml(h.event)}</strong>
+          <div class="check-item-detail">${escapeHtml(h.date)}</div>
         </div>
       </div>
     `).join('');
@@ -1248,7 +1487,6 @@ function initFaceMatchDemo() {
     });
   });
 
-  // Default to first scenario if none selected
   if (scenarios.length > 0 && !document.querySelector('.face-scenario.selected')) {
     scenarios[0].classList.add('selected');
   }
@@ -1284,9 +1522,9 @@ function initFaceMatchDemo() {
           if (resultsEl) displayFaceResults(scenario, resultsEl);
           isComparing = false;
           runBtn.disabled = false;
-        }, 300);
+        }, 240);
       }
-    }, 220);
+    }, 180);
   });
 }
 
@@ -1296,7 +1534,7 @@ function displayFaceResults(scenario, container) {
   const scenarioData = {
     match: {
       score: 98.7,
-      verdict: 'MATCH',
+      verdict: 'Match',
       color: 'var(--success)',
       badgeClass: 'badge-success',
       details: [
@@ -1309,7 +1547,7 @@ function displayFaceResults(scenario, container) {
     },
     mismatch: {
       score: 12.3,
-      verdict: 'NO MATCH',
+      verdict: 'No Match',
       color: 'var(--danger)',
       badgeClass: 'badge-danger',
       details: [
@@ -1322,7 +1560,7 @@ function displayFaceResults(scenario, container) {
     },
     deepfake: {
       score: 4.1,
-      verdict: 'DEEPFAKE DETECTED',
+      verdict: 'Deepfake Detected',
       color: 'var(--danger)',
       badgeClass: 'badge-danger',
       details: [
@@ -1330,7 +1568,7 @@ function displayFaceResults(scenario, container) {
         { label: 'Facial Boundary Analysis', value: 'Unnatural blending detected', pass: false },
         { label: 'Micro-expression Test', value: 'Inconsistent patterns', pass: false },
         { label: 'Frequency Domain Analysis', value: 'GAN spectral signature present', pass: false },
-        { label: 'Liveness Detection', value: 'FAILED — synthetic image', pass: false },
+        { label: 'Liveness Detection', value: 'Failed — synthetic image', pass: false },
       ]
     }
   };
@@ -1362,8 +1600,8 @@ function displayFaceResults(scenario, container) {
       <div class="check-item">
         <div class="check-icon ${d.pass ? 'pass' : 'fail'}">${d.pass ? '✓' : '✕'}</div>
         <div>
-          <strong>${d.label}</strong>
-          <div class="check-item-detail">${d.value}</div>
+          <strong>${escapeHtml(d.label)}</strong>
+          <div class="check-item-detail">${escapeHtml(d.value)}</div>
         </div>
       </div>
     `).join('');
@@ -1379,14 +1617,14 @@ function initBatchProcessing() {
   if (!runBatchBtn) return;
 
   const batchDocs = [
-    { id: 'DOC-001', name: 'Passport — Maria Garcia', type: 'Passport', status: 'authentic', score: 97 },
-    { id: 'DOC-002', name: 'DL — Kevin Brown', type: 'License', status: 'authentic', score: 94 },
-    { id: 'DOC-003', name: 'ID — Yuki Tanaka', type: 'ID Card', status: 'authentic', score: 91 },
-    { id: 'DOC-004', name: 'Passport — Ivan Petrov', type: 'Passport', status: 'suspicious', score: 38 },
-    { id: 'DOC-005', name: 'DL — Emily White', type: 'License', status: 'authentic', score: 96 },
-    { id: 'DOC-006', name: 'Passport — Ahmed Hassan', type: 'Passport', status: 'fraudulent', score: 11 },
-    { id: 'DOC-007', name: 'ID — Sophie Lambert', type: 'ID Card', status: 'authentic', score: 93 },
-    { id: 'DOC-008', name: 'DL — Carlos Mendez', type: 'License', status: 'suspicious', score: 45 },
+    { id: 'IND-001', name: 'Indian Passport — Ananya Iyer', type: 'Passport', status: 'authentic', score: 97 },
+    { id: 'IND-002', name: 'Aadhaar PVC — Siddharth Rao', type: 'Aadhaar', status: 'authentic', score: 94 },
+    { id: 'IND-003', name: 'PAN Card — Meera Joshi', type: 'PAN', status: 'authentic', score: 92 },
+    { id: 'IND-004', name: 'Driving Licence (MH12) — Kabir Mehta', type: 'DL (Sarathi)', status: 'suspicious', score: 38 },
+    { id: 'IND-005', name: 'Indian Passport — Farhan Khan', type: 'Passport', status: 'authentic', score: 96 },
+    { id: 'IND-006', name: 'PAN Card — Tampered Specimen', type: 'PAN', status: 'fraudulent', score: 11 },
+    { id: 'IND-007', name: 'Voter ID (EPIC) — Sneha Kulkarni', type: 'Voter ID', status: 'authentic', score: 93 },
+    { id: 'IND-008', name: 'Driving Licence (DL04) — Rohit Bansal', type: 'DL (Sarathi)', status: 'suspicious', score: 45 },
   ];
 
   let isBatchRunning = false;
@@ -1417,32 +1655,33 @@ function initBatchProcessing() {
           updateBatchStats(batchDocs);
           isBatchRunning = false;
           runBatchBtn.disabled = false;
-        }, 300);
+        }, 240);
         return;
       }
 
       const doc = batchDocs[processed];
       if (tableBody) {
         const row = document.createElement('tr');
-        row.className = 'batch-row-animate';
         const color = doc.status === 'authentic' ? 'var(--success)' :
                       doc.status === 'suspicious' ? 'var(--warning)' : 'var(--danger)';
         const badgeClass = doc.status === 'authentic' ? 'badge-success' :
                            doc.status === 'suspicious' ? 'badge-warning' : 'badge-danger';
+        const statusLabel = doc.status === 'authentic' ? 'Authentic' :
+                            doc.status === 'suspicious' ? 'Suspicious' : 'Fraudulent';
 
         row.innerHTML = `
-          <td><code>${doc.id}</code></td>
-          <td>${doc.name}</td>
-          <td>${doc.type}</td>
+          <td><code>${escapeHtml(doc.id)}</code></td>
+          <td>${escapeHtml(doc.name)}</td>
+          <td>${escapeHtml(doc.type)}</td>
           <td><strong style="color:${color}">${doc.score}%</strong></td>
-          <td><span class="badge ${badgeClass}">${doc.status.toUpperCase()}</span></td>
+          <td><span class="badge ${badgeClass}">${statusLabel}</span></td>
         `;
         tableBody.appendChild(row);
       }
 
       processed++;
       if (fill) fill.style.width = ((processed / batchDocs.length) * 100) + '%';
-    }, 400);
+    }, 300);
   });
 }
 
@@ -1492,7 +1731,7 @@ function trigger67MemeEasterEgg() {
 
   easterEgg.innerHTML = `
     <div class="easter-egg-number">67</div>
-    <div class="easter-egg-title">THE NUMBER OF TRUTH</div>
+    <div class="easter-egg-title">The Number of Truth</div>
     <div class="easter-egg-desc">
       In the depths of document verification,<br>
       the number 67 reveals the hidden patterns<br>
@@ -1507,7 +1746,7 @@ function trigger67MemeEasterEgg() {
   setTimeout(() => {
     if (easterEgg && easterEgg.parentNode) {
       easterEgg.classList.add('fading');
-      setTimeout(() => easterEgg.remove(), 400);
+      setTimeout(() => easterEgg.remove(), 300);
     }
   }, 3200);
 }

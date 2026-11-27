@@ -1,13 +1,13 @@
-# 🛡️ DocuVeritas
+# DocuVeritas
 
-**AI-Based Fake Identity & Document Screening System**  
-*Created by Team CodeBusters (Poornima College of Engineering) for Smart India Hackathon (SIH) 2026*
+**Client-Side Indian Document & Identity Screening Prototype**  
+*Created by Team CodeBusters (Poornima College of Engineering) for NSP (Non-Syllabus Projects)*
 
 [![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen?style=for-the-badge&logo=github)](https://binary-collector.github.io/DocuVeritas/)
 [![Status](https://img.shields.io/badge/Status-Active-blue?style=for-the-badge)](https://binary-collector.github.io/DocuVeritas/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-An intelligent client-side document verification and identity risk assessment suite that detects forged documents, synthetic identities, and digital tampering in real time using multi-layer forensic heuristics, computer vision, and biometric matching.
+A client-side document screening and Indian KYC validation prototype that inspects uploaded ID images locally using HTML5 Canvas pixel heuristics (ISO 7810 aspect ratio, sharpness, illumination, contrast, 12-bit color complexity, and QR/MRZ zone edge density) alongside Verhoeff Aadhaar checksums, PAN syntax rules, and interactive reference specimens.
 
 ---
 
@@ -18,19 +18,17 @@ Experience the live application deployed on GitHub Pages:
 
 ---
 
-## 🎯 Key Capabilities
+## Key Capabilities
 
-- **🔬 Forensic Document Analysis** — Examines font consistency, microprinting boundaries, UV-reactive patterns, holographic overlays, and paper substrate integrity.
-- **🧬 MRZ & Barcode Validation** — Validates Machine-Readable Zones (ICAO 9303 standard: TD1 & TD3), PDF417 barcodes, and cryptographic check digits.
-- **🤖 AI Fraud Detection** — Multi-layer anomaly detection and heuristic computer vision models to flag digital splicing, font mismatch, and tampering in real time.
-- **👤 Facial Biometric Matching** — Compares identity document portrait photos to user selfies with liveness detection and GAN/deepfake artifact detection.
-- **📋 KYC / AML Identity Screening** — Evaluates risk scores, disposable email domains, synthetic SSN patterns, and address consistency.
-- **📦 High-Speed Batch Processing** — Demonstrates multi-document pipeline processing with real-time throughput metrics.
-- **📊 Real-Time Screening Dashboard** — Interactive distribution metrics, threat categorizations, and top fraud indicator trends.
+- **Indian Document Canvas Screening** — Downscales uploaded images to max 600px and evaluates ISO/IEC 7810 aspect ratio, capture resolution, QR/MRZ zone edge density, sharpness, illumination, contrast, and 4,096-bin 12-bit color complexity locally.
+- **Indian Specimen Walkthroughs** — Interactive inspection demos for Indian Passport (ICAO 9303 TD3), Aadhaar Card (PVC), PAN Card (NSDL/UTIITSL), and Driving Licence (Sarathi RJ14).
+- **Indian KYC & Identifier Validation** — Runs the 12-digit Aadhaar Verhoeff checksum, 10-character PAN `AAAAA9999A` & 4th-character entity-type checks, `+91` 10-digit mobile checks, 6-digit PIN code parsing, and disposable email detection.
+- **Face Match & Batch Queue Demos** — Interactive scenario walkthroughs for facial comparison verdicts and sequential 8-document queue aggregation.
+- **Zero-Upload Client-Side Execution** — All image processing and validation runs directly inside the browser with no external server uploads.
 
 ---
 
-## 📁 Clean Repository Structure
+## Repository Structure
 
 ```
 DocuVeritas/
@@ -38,38 +36,38 @@ DocuVeritas/
 │   └── workflows/
 │       └── deploy.yml    # Automated GitHub Pages CI/CD pipeline
 ├── css/
-│   └── style.css         # Modern, responsive design system & theme tokens
+│   └── style.css         # 4-point grid design system & light/dark theme tokens
 ├── js/
-│   └── app.js            # Fast, memory-efficient screening logic & demos
+│   └── app.js            # Canvas pixel heuristics, Verhoeff/PAN validators & demos
 ├── .gitattributes        # Git repository attributes
 ├── .gitignore            # Clean environment & artifact rules
 ├── .nojekyll             # GitHub Pages Jekyll bypass flag
-├── index.html            # Landing page & interactive screening suite
+├── index.html            # Landing page & interactive screening workbench
 └── README.md             # Project documentation
 ```
 
 ---
 
-## 🔬 How It Works
+## How It Works
 
-1. **Upload & Pre-Processing** — Captures or ingests documents (JPEG, PNG, WebP, PDF) and normalizes dimensions, brightness, and contrast.
-2. **Feature Extraction** — Evaluates edge densities, color complexity metrics, and typefaces across designated security zones.
-3. **Multi-Layer Screening** — Runs 30+ forensic verification heuristics across physical, digital, and data-consistency layers.
-4. **Confidence Scoring & Audit Trail** — Outputs a granular confidence score with explainable pass/warn/fail indicators and anomalies.
+1. **Upload & Geometry Check** — Ingests local images (JPG, PNG, WebP, PDF) up to 10 MB, checks ISO/IEC 7810 aspect ratio and resolution, and downscales to max 600px on an offscreen HTML5 Canvas.
+2. **Pixel & Zone Pass** — Measures mean luminance, contrast (standard deviation), neighbor pixel sharpness, edge density, lower/right QR & MRZ zone edge activity, and 12-bit (4,096-bin) color complexity.
+3. **Indian Identifier Screening** — Validates 12-digit Aadhaar numbers with the Verhoeff checksum, 10-character PAN `AAAAA9999A` syntax and entity codes, `+91` mobile numbers, and 6-digit PIN codes.
+4. **Confidence Verdict & Session Log** — Outputs a confidence score with pass/warn/fail checks and appends runs to the live session activity table.
 
 ---
 
-## 🛠️ Technology Stack
+## Technology Stack
 
-- **Core**: Vanilla HTML5, Modern CSS3 (Custom Properties & Responsive Grid/Flexbox), ES6+ JavaScript
-- **Vision & Image Engine**: HTML5 Canvas API, spatial pixel heuristics, zero-allocation color hashing
+- **Core**: Vanilla HTML5, CSS3 (Custom Properties & Responsive Grid), ES6+ JavaScript
+- **Vision & Image Engine**: HTML5 Canvas 2D API, spatial pixel heuristics, zero-allocation color binning
 - **Hosting & CI/CD**: GitHub Pages, GitHub Actions (`deploy.yml`)
 
 ---
 
-## 👥 Built by Team CodeBusters
+## Built by Team CodeBusters
 
-Poornima College of Engineering (Batch: 2026–30) — Smart India Hackathon (SIH) 2026 Prototype
+Poornima College of Engineering (Batch: 2026–30) — NSP (Non-Syllabus Projects) College Prototype
 
 | Member | Role | Responsibility |
 | :--- | :--- | :--- |
@@ -78,10 +76,10 @@ Poornima College of Engineering (Batch: 2026–30) — Smart India Hackathon (SI
 | **Nagesh Yadav** | Tech Backup | Backend Development & Database Management |
 | **Vishal Makhija** | Frontend Developer | UI/UX Design & Responsive Implementation |
 | **Nandhini Saini** | QA & Testing | Quality Assurance, Validation & Testing |
-| **Mahi Agarwal** | Documentation & Research | Technical Documentation & SIH Coordination |
+| **Mahi Agarwal** | Documentation & Research | Technical Documentation & NSP Coordination |
 
 ---
 
-## 📄 License
+## License
 
 This project is licensed under the [MIT License](LICENSE).

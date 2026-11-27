@@ -12,6 +12,7 @@ Thumbs.db
 
 # Local Configurations & Credentials
 config.js
+GEMINI.md
 *.env
 *.env.local
 
