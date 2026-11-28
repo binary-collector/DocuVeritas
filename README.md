@@ -65,21 +65,6 @@ DocuVeritas/
 
 ---
 
-## Built by Team CodeBusters
-
-Poornima College of Engineering (Batch: 2026–30) — NSP (Non-Syllabus Projects) College Prototype
-
-| Member | Role | Responsibility |
-| :--- | :--- | :--- |
-| **Deepak Rathore** | Team Leader | Project Management & Full-Stack Development |
-| **Yatin Thenua** | Tech Lead | AI/ML Architecture & Computer Vision |
-| **Nagesh Yadav** | Tech Backup | Backend Development & Database Management |
-| **Vishal Makhija** | Frontend Developer | UI/UX Design & Responsive Implementation |
-| **Nandhini Saini** | QA & Testing | Quality Assurance, Validation & Testing |
-| **Mahi Agarwal** | Documentation & Research | Technical Documentation & NSP Coordination |
-
----
-
 ## License
 
 This project is licensed under the [MIT License](LICENSE).

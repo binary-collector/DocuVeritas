@@ -1649,64 +1649,6 @@ p {
   line-height: 1.55;
 }
 
-/* --- Team Grid (Left-Aligned Cards, Solid Non-Purple Avatars) --- */
-.team-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-6);
-}
-
-.team-card {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-4);
-  text-align: left;
-  padding: var(--space-6);
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
-}
-
-.team-avatar {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 0.9375rem;
-  color: #ffffff;
-  font-weight: 600;
-  flex-shrink: 0;
-}
-
-.avatar-dr { background: #1d4ed8; }
-.avatar-yt { background: #0f766e; }
-.avatar-ny { background: #334155; }
-.avatar-vm { background: #b45309; }
-.avatar-ns { background: #be123c; }
-.avatar-ma { background: #475569; }
-
-.team-card h4 {
-  font-size: 1.0625rem;
-  font-weight: 700;
-  margin-bottom: var(--space-1);
-}
-
-.team-card .role {
-  font-size: 0.875rem;
-  color: var(--primary);
-  font-weight: 600;
-}
-
-.team-desc {
-  font-size: 0.875rem;
-  color: var(--text-muted);
-  margin-top: var(--space-2);
-}
-
 /* --- Contact & Modal --- */
 .contact-layout {
   display: flex;
@@ -1970,10 +1912,6 @@ p {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .team-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
   .dashboard-grid {
     grid-template-columns: 1fr;
   }
@@ -2058,7 +1996,6 @@ p {
   .checks-grid,
   .metadata-grid,
   .tech-grid,
-  .team-grid,
   .batch-stats-grid,
   .footer-grid {
     grid-template-columns: 1fr;
